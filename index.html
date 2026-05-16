@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shalu — Yash ke Dil Se</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --night:#06070f;
+  --deep:#0b0d1a;
+  --mid:#111527;
+  --glass:rgba(255,255,255,0.04);
+  --glass2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);
+  --gold:#c9a96e;
+  --rose:#d4789a;
+  --blue:#7eb8e8;
+  --text:rgba(255,255,255,0.88);
+  --muted:rgba(255,255,255,0.45);
+  --dim:rgba(255,255,255,0.22);
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--night);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  line-height:1.8;
+}
+canvas#stars{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* ── TYPOGRAPHY ── */
+.serif{font-family:'Cormorant Garamond',serif}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:300;line-height:1.2}
+
+/* ── SECTIONS ── */
+section{position:relative;z-index:1;padding:100px 24px}
+.container{max-width:760px;margin:0 auto}
+
+/* ══ HERO ══ */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;flex-direction:column;gap:32px;
+  padding:80px 24px;
+}
+.hero-eyebrow{
+  font-size:12px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--gold);opacity:0;animation:fadeUp .8s ease 0.3s forwards;
+}
+.hero-title{
+  font-size:clamp(42px,8vw,80px);
+  color:#fff;
+  opacity:0;animation:fadeUp 1s ease 0.6s forwards;
+  text-shadow:0 0 60px rgba(201,169,110,0.3);
+}
+.hero-title em{color:var(--rose);font-style:italic}
+.hero-lines{
+  display:flex;flex-direction:column;gap:16px;
+  opacity:0;animation:fadeUp 1s ease 1s forwards;
+}
+.hero-line{
+  font-size:clamp(16px,2.5vw,20px);
+  color:var(--muted);max-width:580px;
+}
+.hero-line strong{color:rgba(255,255,255,0.75);font-weight:400}
+.scroll-hint{
+  position:absolute;bottom:40px;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  color:var(--dim);font-size:11px;letter-spacing:2px;
+  animation:pulse 2s ease infinite;
+}
+.scroll-hint::after{
+  content:'';display:block;width:1px;height:40px;
+  background:linear-gradient(to bottom,rgba(255,255,255,0.3),transparent);
+}
+
+/* ══ SECTION LABELS ══ */
+.section-label{
+  font-size:11px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--gold);margin-bottom:16px;
+  display:block;
+}
+.section-title{font-size:clamp(32px,5vw,52px);color:#fff;margin-bottom:40px}
+
+/* ══ TIMELINE ══ */
+#timeline{background:linear-gradient(180deg,var(--night),var(--deep) 50%,var(--night))}
+.timeline-track{display:flex;flex-direction:column;gap:0;position:relative;padding-left:32px}
+.timeline-track::before{
+  content:'';position:absolute;left:7px;top:8px;bottom:8px;
+  width:1px;background:linear-gradient(to bottom,transparent,var(--rose),var(--gold),var(--blue),transparent);
+}
+.t-card{
+  position:relative;padding:32px 32px 32px 40px;
+  border-radius:16px;margin-bottom:32px;
+  background:var(--glass);
+  border:1px solid var(--border);
+  backdrop-filter:blur(10px);
+  opacity:0;transform:translateX(-20px);
+  transition:all .7s ease;
+}
+.t-card.visible{opacity:1;transform:translateX(0)}
+.t-card::before{
+  content:'';position:absolute;left:-25px;top:40px;
+  width:10px;height:10px;border-radius:50%;
+  background:var(--rose);box-shadow:0 0 12px var(--rose);
+}
+.t-year{font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:8px;text-transform:uppercase}
+.t-title{font-size:22px;font-family:'Cormorant Garamond',serif;color:#fff;margin-bottom:8px}
+.t-note{font-size:15px;color:var(--muted);line-height:1.9}
+.t-photo{
+  width:100%;aspect-ratio:16/7;
+  border-radius:10px;
+  background:linear-gradient(135deg,rgba(201,169,110,0.08),rgba(212,120,154,0.08));
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  margin-top:16px;
+  color:var(--dim);font-size:13px;letter-spacing:2px;
+}
+
+/* ══ GALTIYAAN ══ */
+#galtiyaan{text-align:center}
+.guilt-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;margin-top:48px;
+}
+.g-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:16px;padding:28px;text-align:left;
+  backdrop-filter:blur(8px);
+  opacity:0;transform:translateY(20px);
+  transition:all .6s ease;
+}
+.g-card.visible{opacity:1;transform:translateY(0)}
+.g-num{
+  font-size:40px;font-family:'Cormorant Garamond',serif;
+  color:var(--rose);opacity:0.4;margin-bottom:8px;
+  line-height:1;
+}
+.g-title{font-size:16px;color:rgba(255,255,255,0.8);margin-bottom:8px;font-weight:400}
+.g-text{font-size:14px;color:var(--muted);line-height:1.8}
+
+/* ══ WRITE SECTION ══ */
+#write{background:linear-gradient(180deg,var(--night),var(--deep))}
+.write-inner{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:24px;padding:48px;
+  backdrop-filter:blur(16px);
+  position:relative;overflow:hidden;
+}
+.write-inner::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(212,120,154,0.12),transparent 70%);
+  pointer-events:none;
+}
+.write-support{
+  display:flex;gap:24px;margin-bottom:32px;flex-wrap:wrap;
+}
+.ws-pill{
+  font-size:13px;color:var(--muted);
+  border:1px solid var(--border);border-radius:100px;
+  padding:6px 16px;
+}
+textarea#feelings, textarea#future-feelings{
+  width:100%;min-height:200px;
+  background:rgba(0,0,0,0.3);
+  border:1px solid var(--border);
+  border-radius:12px;padding:20px;
+  font-family:'DM Sans',sans-serif;
+  font-size:16px;color:var(--text);
+  resize:vertical;outline:none;
+  line-height:1.8;
+  transition:border .3s ease;
+}
+textarea#feelings:focus, textarea#future-feelings:focus{border-color:rgba(212,120,154,0.4)}
+textarea#feelings::placeholder, textarea#future-feelings::placeholder{color:var(--dim)}
+.send-btn{
+  margin-top:20px;padding:14px 36px;
+  background:transparent;
+  border:1px solid rgba(212,120,154,0.5);
+  border-radius:100px;
+  color:var(--rose);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;letter-spacing:2px;
+  cursor:pointer;
+  transition:all .3s ease;
+}
+.send-btn:hover{background:rgba(212,120,154,0.1);border-color:var(--rose)}
+canvas#particles-canvas{
+  position:fixed;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:999;display:none;
+}
+.released-msg{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(24px,4vw,40px);
+  color:#fff;text-align:center;
+  z-index:1000;display:none;
+  pointer-events:none;
+  text-shadow:0 0 40px rgba(212,120,154,0.8);
+}
+
+/* ══ VALUE SECTION ══ */
+#value{}
+.value-slides{display:grid;grid-template-columns:1fr;gap:20px}
+.v-card{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:20px;padding:36px;
+  display:flex;gap:24px;align-items:flex-start;
+  backdrop-filter:blur(8px);
+  opacity:0;transform:translateX(30px);
+  transition:all .7s ease;
+}
+.v-card.visible{opacity:1;transform:translateX(0)}
+.v-icon{
+  font-size:28px;flex-shrink:0;
+  width:56px;height:56px;border-radius:14px;
+  background:rgba(201,169,110,0.08);
+  border:1px solid rgba(201,169,110,0.15);
+  display:flex;align-items:center;justify-content:center;
+}
+.v-label{font-size:11px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.v-title{font-size:20px;font-family:'Cormorant Garamond',serif;color:#fff;margin-bottom:8px}
+.v-desc{font-size:14px;color:var(--muted);line-height:1.9}
+
+/* ══ PROMISES ══ */
+#promises{background:linear-gradient(180deg,var(--night),var(--deep))}
+.promise-list{display:flex;flex-direction:column;gap:20px;margin-top:48px}
+.p-item{
+  display:flex;align-items:flex-start;gap:20px;
+  padding:24px;border-radius:14px;
+  background:var(--glass);border:1px solid var(--border);
+  backdrop-filter:blur(8px);
+  opacity:0;transform:translateY(16px);
+  transition:all .6s ease;
+}
+.p-item.visible{opacity:1;transform:translateY(0)}
+.p-dot{
+  width:32px;height:32px;flex-shrink:0;
+  border-radius:50%;
+  background:linear-gradient(135deg,rgba(212,120,154,0.2),rgba(201,169,110,0.2));
+  border:1px solid rgba(212,120,154,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+}
+.p-text{font-size:15px;color:rgba(255,255,255,0.75);line-height:1.8;padding-top:4px}
+
+/* ══ ENDING ══ */
+#ending{text-align:center;min-height:80vh;display:flex;align-items:center}
+.ending-inner{display:flex;flex-direction:column;gap:32px;align-items:center}
+.ending-title{font-size:clamp(36px,6vw,64px);color:#fff}
+.ending-lines{display:flex;flex-direction:column;gap:20px;max-width:560px}
+.ending-line{font-size:clamp(16px,2vw,19px);color:var(--muted)}
+.ending-sig{
+  margin-top:32px;
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:22px;color:var(--gold);
+}
+
+/* ══ MUSIC PLAYER ══ */
+#music-player{
+  position:fixed;bottom:28px;right:24px;
+  z-index:9999;
+  display:flex;flex-direction:column;align-items:flex-end;gap:12px;
+}
+.music-panel{
+  background:rgba(10,11,22,0.85);
+  backdrop-filter:blur(24px) saturate(1.4);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px;padding:20px 20px 16px;
+  width:240px;
+  box-shadow:0 8px 40px rgba(0,0,0,0.6);
+  opacity:0;transform:translateY(10px) scale(0.96);
+  transition:opacity .35s ease,transform .35s ease;
+  pointer-events:none;
+}
+.music-panel.open{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
+.mp-track-name{
+  font-size:13px;color:rgba(255,255,255,0.85);
+  margin-bottom:4px;letter-spacing:0.3px;
+}
+.mp-track-sub{font-size:11px;color:var(--muted);margin-bottom:14px;letter-spacing:0.5px}
+.mp-waveform{
+  display:flex;align-items:center;gap:2px;height:28px;margin-bottom:14px;
+}
+.mp-waveform span{
+  display:inline-block;width:3px;border-radius:2px;
+  background:rgba(212,120,154,0.6);
+  animation:wave 1.2s ease-in-out infinite;
+  transform-origin:bottom;
+}
+.mp-waveform span:nth-child(2){animation-delay:.1s}
+.mp-waveform span:nth-child(3){animation-delay:.2s}
+.mp-waveform span:nth-child(4){animation-delay:.3s}
+.mp-waveform span:nth-child(5){animation-delay:.15s}
+.mp-waveform span:nth-child(6){animation-delay:.25s}
+.mp-waveform span:nth-child(7){animation-delay:.05s}
+.mp-waveform span:nth-child(8){animation-delay:.35s}
+.mp-waveform span:nth-child(9){animation-delay:.2s}
+.mp-waveform span:nth-child(10){animation-delay:.1s}
+.mp-waveform.paused span{animation-play-state:paused;height:4px!important}
+@keyframes wave{
+  0%,100%{height:6px}
+  50%{height:22px}
+}
+.mp-controls{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mp-btn{
+  background:none;border:none;cursor:pointer;
+  color:var(--muted);padding:4px;
+  font-size:18px;transition:color .2s;
+  display:flex;align-items:center;
+}
+.mp-btn:hover{color:#fff}
+.mp-btn.active{color:var(--rose)}
+.mp-play{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(212,120,154,0.15);
+  border:1px solid rgba(212,120,154,0.3)!important;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff!important;font-size:14px;
+  transition:background .2s,transform .1s;
+}
+.mp-play:hover{background:rgba(212,120,154,0.25)!important;transform:scale(1.06)}
+.mp-vol-row{display:flex;align-items:center;gap:8px}
+.mp-vol-icon{font-size:13px;color:var(--dim)}
+input.mp-vol{
+  flex:1;-webkit-appearance:none;
+  height:3px;border-radius:2px;
+  background:rgba(255,255,255,0.12);outline:none;cursor:pointer;
+}
+input.mp-vol::-webkit-slider-thumb{
+  -webkit-appearance:none;width:12px;height:12px;
+  border-radius:50%;background:rgba(212,120,154,0.9);
+}
+.mp-tracks{display:flex;gap:6px;margin-top:12px}
+.mp-track-btn{
+  flex:1;padding:5px 4px;border-radius:8px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.07);
+  color:var(--muted);font-size:10px;
+  cursor:pointer;transition:all .2s;
+  font-family:'DM Sans',sans-serif;
+  letter-spacing:0.3px;
+}
+.mp-track-btn:hover{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.7)}
+.mp-track-btn.active{
+  background:rgba(212,120,154,0.12);
+  border-color:rgba(212,120,154,0.3);
+  color:var(--rose);
+}
+
+/* Floating toggle button */
+.music-toggle{
+  width:52px;height:52px;border-radius:50%;
+  background:rgba(10,11,22,0.8);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.1);
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  color:var(--muted);
+  transition:all .3s ease;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+  position:relative;
+}
+.music-toggle:hover{
+  border-color:rgba(212,120,154,0.4);
+  color:var(--rose);
+  transform:scale(1.06);
+}
+.music-toggle.playing{
+  border-color:rgba(212,120,154,0.5);
+  box-shadow:0 0 0 0 rgba(212,120,154,0.4);
+  animation:glow-pulse 2.5s ease-in-out infinite;
+  color:var(--rose);
+}
+@keyframes glow-pulse{
+  0%,100%{box-shadow:0 4px 20px rgba(0,0,0,0.4),0 0 0 0 rgba(212,120,154,0.4)}
+  50%{box-shadow:0 4px 20px rgba(0,0,0,0.4),0 0 20px 6px rgba(212,120,154,0.2)}
+}
+.music-toggle .ring{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid transparent;
+  transition:border-color .3s;
+}
+.music-toggle.playing .ring{
+  border-color:rgba(212,120,154,0.2);
+  animation:spin 8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.8}}
+
+/* ── DIVIDER ── */
+.divider{
+  width:60px;height:1px;margin:0 auto 40px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent);
+}
+
+@media(max-width:600px){
+  section{padding:80px 20px}
+  .write-inner{padding:28px 20px}
+  .v-card{flex-direction:column;gap:16px}
+  .music-panel{width:200px}
+  .t-card{padding:24px 20px 24px 32px}
+}
+</style>
+</head>
+<body>
+
+<div id="start-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:var(--night); z-index:100000; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:opacity 1s ease;">
+  <p style="color:var(--rose); font-family:'Cormorant Garamond', serif; font-size:28px; font-style:italic; animation:pulse 2s infinite;">Click anywhere to open...</p>
+</div>
+<canvas id="stars"></canvas>
+<canvas id="particles-canvas"></canvas>
+<div class="released-msg" id="released-msg">✦ Sun liya.<br><small style="font-size:0.5em;opacity:0.7">Teri feelings safe hain.</small></div>
+
+<!-- ══ HERO ══ -->
+<section id="hero">
+  <p class="hero-eyebrow">Yash ke dil se — Shalu ke liye</p>
+  <h1 class="hero-title">Tu <em>distant</em> nahi thi.<br>Main tha.</h1>
+  <div class="hero-lines">
+    <p class="hero-line">"Padhai aur stress ke beech <strong>tujhe feel hi nahi kara paaya</strong> ki tu kitni important hai."</p>
+    <p class="hero-line">"Kabhi kabhi silence bhi hurt karta hai… aur mujhe bahut der baad samajh aaya."</p>
+    <p class="hero-line">"Shayad main distant ho gaya tha — <strong>but disconnected kabhi nahi.</strong>"</p>
+  </div>
+  <div class="scroll-hint">scroll</div>
+</section>
+
+<!-- ══ TIMELINE ══ -->
+<section id="timeline">
+  <div class="container">
+    <span class="section-label">Yaadein</span>
+    <h2 class="section-title">Teen saal.</h2>
+    <div class="divider"></div>
+    <div class="timeline-track">
+
+      <div class="t-card animate-card">
+        <div class="t-year">Shuruaat</div>
+        <h3 class="t-title">Pehli baar notice kiya</h3>
+        <p class="t-note">Woh din jab sab kuch normal tha — aur phir tu thi. Aur kuch alag tha. Samajh nahi aaya tab bhi, par kuch tha definitely.</p>
+        <div class="t-photo">[ Pehli Photo ]</div>
+      </div>
+
+      <div class="t-card animate-card">
+        <div class="t-year">Beech ka waqt</div>
+        <h3 class="t-title">Woh comfortable silence</h3>
+        <p class="t-note">Jab hum dono baat nahi karte the aur bhi theek tha — kyunki presence hi kaafi thi. Woh phase yaad hai mujhe. Woh hona achha tha.</p>
+        <div class="t-photo">[ Tumhari Photo ]</div>
+      </div>
+
+      <div class="t-card animate-card">
+        <div class="t-year">Exams ka waqt</div>
+        <h3 class="t-title">Jab main bhaag gaya tha</h3>
+        <p class="t-note">Pressure tha — genuinely. Par tune toh apna pressure khud handle kiya, aur mera bhi. Main isski kadar nahi kar paaya uss waqt. Galat tha yeh.</p>
+      </div>
+
+      <div class="t-card animate-card">
+        <div class="t-year">Abhi</div>
+        <h3 class="t-title">Teen saal. Ab bhi yahan hoon.</h3>
+        <p class="t-note">Iska matlab kuch toh hai. Romance nahi — honesty. Tu mere liye genuinely important hai, aur yeh website uss sach ka ek chhota sa hissa hai.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ GALTIYAAN ══ -->
+<section id="galtiyaan">
+  <div class="container">
+    <span class="section-label">Accountability</span>
+    <h2 class="section-title">Meri galtiyaan.<br>Seedha baat.</h2>
+    <div class="divider"></div>
+    <div class="guilt-grid">
+
+      <div class="g-card animate-card">
+        <div class="g-num">01</div>
+        <div class="g-title">Emotionally disappear ho jaana</div>
+        <p class="g-text">Stress aaya aur main andar kho gaya. Tujhe bataya nahi, reassure nahi kiya. Yeh galat tha — tera haq tha jaanna ki main theek hoon.</p>
+      </div>
+      <div class="g-card animate-card">
+        <div class="g-num">02</div>
+        <div class="g-title">Choti cheezein ignore karna</div>
+        <p class="g-text">Good morning. Good night. Chhote messages. Yeh stupid nahi lagte — yeh "I'm thinking of you" hota hai. Yeh main nahi kar paaya consistently.</p>
+      </div>
+      <div class="g-card animate-card">
+        <div class="g-num">03</div>
+        <div class="g-title">Assume karna ki tu samjhegi</div>
+        <p class="g-text">"Woh samajhdar hai, khud samajh jaayegi" — yeh soch hi problem thi. Har baar express karna zaroori hota hai. Main lazy tha us front pe.</p>
+      </div>
+      <div class="g-card animate-card">
+        <div class="g-num">04</div>
+        <div class="g-title">Time properly nahi diya</div>
+        <p class="g-text">Available rehna aur present rehna alag cheez hai. Main kabhi kabhi physically present tha par mentally kahan tha — pata nahi. Yeh fair nahi tha.</p>
+      </div>
+      <div class="g-card animate-card">
+        <div class="g-num">05</div>
+        <div class="g-title">Feelings ko dismiss karna</div>
+        <p class="g-text">"Overthink mat kar" — yeh sunna kaisa lagta hai, aaj realize ho raha hai. Teri feelings dismiss karna unhe invalidate karna tha. Sorry for that.</p>
+      </div>
+      <div class="g-card animate-card">
+        <div class="g-num">06</div>
+        <div class="g-title">Consistent nahi raha</div>
+        <p class="g-text">Kabhi bahut acha, kabhi bilkul absent. Yeh inconsistency relationship ke liye confusing hoti hai — aur tujhe deserve tha zyada stability.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ WRITE SECTION ══ -->
+<section id="write">
+  <div class="container">
+    <span class="section-label">Tera safe space</span>
+    <h2 class="section-title">Jo dil mein hai,<br>likh de.</h2>
+    <div class="divider"></div>
+    <div class="write-inner">
+      <div class="write-support">
+        <span class="ws-pill">Yahan koi judgement nahi.</span>
+        <span class="ws-pill">Teri feelings valid hain.</span>
+        <span class="ws-pill">Jo nahi bol paayi — woh bhi.</span>
+      </div>
+      <textarea id="feelings" placeholder="Jo dil mein hai sab likh de… anger, sadness, disappointment, kuch bhi. Yahan safe hai."></textarea>
+      <br>
+      <button class="send-btn" onclick="releaseWords('feelings')">✦ &nbsp; Chhod de upar &nbsp; ✦</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══ VALUE ══ -->
+<section id="value">
+  <div class="container">
+    <span class="section-label">Sacchi baat</span>
+    <h2 class="section-title">Tu mere liye<br>kya hai.</h2>
+    <div class="divider"></div>
+    <div class="value-slides">
+
+      <div class="v-card animate-card">
+        <div class="v-icon">🌙</div>
+        <div>
+          <div class="v-label">Care</div>
+          <div class="v-title">Tu sabse pehle care karti hai</div>
+          <p class="v-desc">Bina pooche samajh jaana — yeh rare quality hai. Tune mera khyal rakha tab bhi jab main nahi rakha tha. Main isski kadar karta hoon.</p>
+        </div>
+      </div>
+
+      <div class="v-card animate-card">
+        <div class="v-icon">✦</div>
+        <div>
+          <div class="v-label">Patience</div>
+          <div class="v-title">Teri patience overwhelming hai</div>
+          <p class="v-desc">Kitni baar tune wait kiya — mera mood, meri availability, meri emotional readiness. Yeh love ki ek form hai jo main adequately acknowledge nahi karta tha.</p>
+        </div>
+      </div>
+
+      <div class="v-card animate-card">
+        <div class="v-icon">◎</div>
+        <div>
+          <div class="v-label">Presence</div>
+          <div class="v-title">Jab tu hoti hai — pata chalta hai</div>
+          <p class="v-desc">Teri presence ka ek weight hota hai — good weight. Comfortable. Safe. Yeh har kisi ke saath nahi hota. Genuinely nahi.</p>
+        </div>
+      </div>
+
+      <div class="v-card animate-card">
+        <div class="v-icon">♡</div>
+        <div>
+          <div class="v-label">Effort</div>
+          <div class="v-title">Tune hamesha try kiya</div>
+          <p class="v-desc">Jab main wall bana leta tha, tune door se bhi connection banaye rakhne ki koshish ki. Yeh effort deserved recognition — jo maine nahi diya. Ab dे raha hoon.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROMISES ══ -->
+<section id="promises">
+  <div class="container">
+    <span class="section-label">Aage ka</span>
+    <h2 class="section-title">Ab main<br>kya better karunga.</h2>
+    <div class="divider"></div>
+    <div class="promise-list">
+      <div class="p-item animate-card"><div class="p-dot">◇</div><p class="p-text">Stress ke time emotionally disappear nahi hounga — communicate karunga ki main overwhelmed hoon.</p></div>
+      <div class="p-item animate-card"><div class="p-dot">◇</div><p class="p-text">Choti choti cheezein — good morning, good night, ek random "sab theek hai tere saath?" — yeh karunga.</p></div>
+      <div class="p-item animate-card"><div class="p-dot">◇</div><p class="p-text">Tujhe assume nahi karunga — seedha poochunga, seedha bataunga.</p></div>
+      <div class="p-item animate-card"><div class="p-dot">◇</div><p class="p-text">Jab tu baat karegi — truly sununga. Reply bhi dunga. Ghost nahi hounga.</p></div>
+      <div class="p-item animate-card"><div class="p-dot">◇</div><p class="p-text">Tujhe reassure karna meri responsibility hai — main ishe seriously le raha hoon ab.</p></div>
+      <div class="p-item animate-card"><div class="p-dot">◇</div><p class="p-text">Yeh promises realistic hain — main perfect nahi hounga, par consistently try karunga. Yeh main de sakta hoon.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FUTURE ══ -->
+<section id="future" style="background:linear-gradient(180deg,var(--deep),var(--night))">
+  <div class="container">
+    <span class="section-label">Aage Ka Safar</span>
+    <h2 class="section-title">What we can do now.<br>Future mein.</h2>
+    <div class="divider"></div>
+    <div class="value-slides">
+
+      <div class="v-card animate-card">
+        <div class="v-icon">🌱</div>
+        <div>
+          <div class="v-label">Fresh Start</div>
+          <div class="v-title">Ek nayi shuruaat, dhire dhire</div>
+          <p class="v-desc">Pichli galtiyon ka boj nahi uthayenge. Hum wahan se shuru kar sakte hain jahan hum comfortable feel karein, without any rush.</p>
+        </div>
+      </div>
+
+      <div class="v-card animate-card">
+        <div class="v-icon">☕</div>
+        <div>
+          <div class="v-label">Time Together</div>
+          <div class="v-title">Meaningful waqt bitana</div>
+          <p class="v-desc">Choti-choti dates, ek cup coffee, ya bas shanti se chalna. Main quality time nikalunga, intentionally aur consistently.</p>
+        </div>
+      </div>
+
+      <div class="v-card animate-card">
+        <div class="v-icon">💬</div>
+        <div>
+          <div class="v-label">Open Communication</div>
+          <div class="v-title">Bina dar ke baat karna</div>
+          <p class="v-desc">Tu kuch bhi bol sakti hai, bina soche ki main kya sochunga. Main bhi apne struggles chupane ke bajaye share karunga.</p>
+        </div>
+      </div>
+
+      <div class="v-card animate-card">
+        <div class="v-icon">✨</div>
+        <div>
+          <div class="v-label">Building Trust</div>
+          <div class="v-title">Bharosa wapas jeetna</div>
+          <p class="v-desc">Baaton se nahi, apne actions se prove karunga ki I am here to stay. Tere har doubt ko patience ke sath clear karunga.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="write-inner" style="margin-top: 64px;">
+      <div class="write-support">
+        <span class="ws-pill">Future goals.</span>
+        <span class="ws-pill">Teri expectations.</span>
+        <span class="ws-pill">Jo tu chahti hai.</span>
+      </div>
+      <textarea id="future-feelings" placeholder="Aage ke liye kya socha hai? Likh de yahan..."></textarea>
+      <br>
+      <button class="send-btn" onclick="releaseWords('future-feelings')">✦ &nbsp; Send into the Universe &nbsp; ✦</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ ENDING ══ -->
+<section id="ending">
+  <div class="container">
+    <div class="ending-inner">
+      <h2 class="ending-title serif">Ek last baat.</h2>
+      <div class="divider"></div>
+      <div class="ending-lines">
+        <p class="ending-line">"Main force nahi karunga tujhe kuch bhi mahsoos karne ke liye."</p>
+        <p class="ending-line">"Bas itna hai ki <strong style="color:rgba(255,255,255,0.8);font-weight:400">tu mere liye genuinely important hai</strong> — aur yeh website uss sach ka ek chhota sa hissa hai."</p>
+        <p class="ending-line">"Aur agar kabhi tu calmly baat karna chahe… main is baar properly sununga. Koi defense nahi, koi wall nahi."</p>
+      </div>
+      <div class="ending-sig">— Yash ✦</div>
+
+      <div class="video-container animate-card" style="margin-top: 60px; text-align: center; width: 100%;">
+        <video src="Reel.mp4" controls autoplay loop playsinline style="max-width: 100%; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.5);"></video>
+        <h2 class="serif" style="color: var(--rose); margin-top: 24px; font-size: clamp(32px, 5vw, 48px); text-shadow: 0 0 20px rgba(212,120,154,0.4);">Sorry</h2>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MUSIC PLAYER ══ -->
+<div id="music-player">
+  <div class="music-panel" id="music-panel">
+    <div class="mp-track-name" id="mp-name">Iktara</div>
+    <div class="mp-track-sub" id="mp-sub">Wake Up Sid</div>
+    <div class="mp-waveform paused" id="mp-wave">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="mp-controls">
+      <button class="mp-btn" id="mp-prev" onclick="prevTrack()" title="Previous">&#9664;&#9664;</button>
+      <button class="mp-btn mp-play" id="mp-playbtn" onclick="togglePlay()">&#9654;</button>
+      <button class="mp-btn" id="mp-next" onclick="nextTrack()" title="Next">&#9654;&#9654;</button>
+    </div>
+    <div class="mp-vol-row">
+      <span class="mp-vol-icon">♪</span>
+      <input type="range" class="mp-vol" id="mp-volume" min="0" max="100" value="25" oninput="setVolume(this.value)">
+    </div>
+    <div class="mp-tracks" id="mp-tracks"></div>
+  </div>
+  <button class="music-toggle" id="music-toggle" onclick="togglePanel()" title="Background Music">
+    <div class="ring"></div>
+    ♪
+  </button>
+</div>
+
+<script>
+/* ── STARS ── */
+(function(){
+  const c=document.getElementById('stars'),ctx=c.getContext('2d');
+  let W,H,stars=[];
+  function resize(){W=c.width=innerWidth;H=c.height=innerHeight}
+  function init(){
+    stars=[];
+    for(let i=0;i<220;i++){
+      stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+0.2,a:Math.random(),s:Math.random()*0.004+0.001});
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.a+=s.s;if(s.a>1||s.a<0)s.s*=-1;
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${s.a*0.7})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  resize();init();draw();
+  addEventListener('resize',()=>{resize();init()});
+})();
+
+/* ── SCROLL ANIMATIONS ── */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
+},{threshold:0.12});
+document.querySelectorAll('.animate-card').forEach(el=>io.observe(el));
+
+/* ── PARTICLE RELEASE ── */
+function releaseWords(boxId){
+  boxId = boxId || 'feelings';
+  const txt=document.getElementById(boxId).value.trim();
+  if(!txt)return;
+  const canvas=document.getElementById('particles-canvas');
+  const msg=document.getElementById('released-msg');
+  canvas.style.display='block';
+  const ctx=canvas.getContext('2d');
+  canvas.width=innerWidth;canvas.height=innerHeight;
+  let pts=[];
+  for(let i=0;i<140;i++){
+    pts.push({
+      x:innerWidth/2+(Math.random()-0.5)*300,
+      y:innerHeight*0.6+(Math.random()-0.5)*200,
+      vx:(Math.random()-0.5)*2.5,
+      vy:-(Math.random()*3+1),
+      a:1,r:Math.random()*3+1,
+      c:`hsl(${Math.random()*30+330},80%,${70+Math.random()*20}%)`
+    });
+  }
+  document.getElementById(boxId).value='';
+  msg.style.display='block';msg.style.opacity='0';
+  let fade=0;
+  const animIn=setInterval(()=>{
+    fade+=0.05;msg.style.opacity=fade;
+    if(fade>=1)clearInterval(animIn);
+  },40);
+  function loop(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    pts=pts.filter(p=>p.a>0.02);
+    if(!pts.length){
+      canvas.style.display='none';
+      let fo=1;
+      const animOut=setInterval(()=>{
+        fo-=0.05;msg.style.opacity=fo;
+        if(fo<=0){msg.style.display='none';clearInterval(animOut);}
+      },40);
+      return;
+    }
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy-=0.015;p.a-=0.008;p.vx+=(Math.random()-0.5)*0.3;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=p.c.replace(')',`,${p.a})`).replace('hsl','hsla');
+      ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+/* ══ MUSIC SYSTEM ══ */
+const tracks=[
+  {
+    name:"Iktara",
+    sub:"Wake Up Sid",
+    url:"Iktara.mp3"
+  }
+];
+
+let audio=null,currentTrack=0,panelOpen=false,isPlaying=false,fadeInterval=null;
+
+function buildTrackBtns(){
+  const c=document.getElementById('mp-tracks');
+  c.innerHTML='';
+  tracks.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.className='mp-track-btn'+(i===currentTrack?' active':'');
+    b.textContent=t.name;
+    b.onclick=()=>loadTrack(i,true);
+    c.appendChild(b);
+  });
+}
+
+function loadTrack(idx,play){
+  if(fadeInterval)clearInterval(fadeInterval);
+  const wasPlaying=isPlaying;
+  currentTrack=idx;
+  if(audio){
+    fadeOut(()=>{
+      audio.src=tracks[idx].url;
+      audio.load();
+      if(play||wasPlaying)fadeIn();
+      updateUI();
+    });
+  } else {
+    createAudio();
+    if(play||wasPlaying)fadeIn();
+    updateUI();
+  }
+}
+
+function createAudio(){
+  audio=new Audio(tracks[currentTrack].url);
+  audio.loop=true;
+  audio.volume=0;
+}
+
+function fadeIn(){
+  if(!audio)createAudio();
+  const vol=document.getElementById('mp-volume').value/100;
+  if(fadeInterval)clearInterval(fadeInterval);
+  audio.play().catch(()=>{});
+  isPlaying=true;
+  let v=audio.volume;
+  fadeInterval=setInterval(()=>{
+    v=Math.min(v+0.01,vol);
+    audio.volume=v;
+    if(v>=vol)clearInterval(fadeInterval);
+  },40);
+  document.getElementById('music-toggle').classList.add('playing');
+  document.getElementById('mp-playbtn').innerHTML='&#9646;&#9646;';
+  document.getElementById('mp-wave').classList.remove('paused');
+}
+
+function fadeOut(cb){
+  if(!audio){if(cb)cb();return;}
+  if(fadeInterval)clearInterval(fadeInterval);
+  let v=audio.volume;
+  fadeInterval=setInterval(()=>{
+    v=Math.max(v-0.02,0);
+    audio.volume=v;
+    if(v<=0){
+      audio.pause();
+      clearInterval(fadeInterval);
+      isPlaying=false;
+      document.getElementById('music-toggle').classList.remove('playing');
+      document.getElementById('mp-playbtn').innerHTML='&#9654;';
+      document.getElementById('mp-wave').classList.add('paused');
+      if(cb)cb();
+    }
+  },40);
+}
+
+function togglePlay(){
+  if(!audio)createAudio();
+  if(isPlaying){fadeOut();}
+  else{fadeIn();}
+}
+
+function prevTrack(){
+  loadTrack((currentTrack-1+tracks.length)%tracks.length,isPlaying);
+}
+function nextTrack(){
+  loadTrack((currentTrack+1)%tracks.length,isPlaying);
+}
+
+function setVolume(val){
+  if(audio&&isPlaying)audio.volume=val/100;
+}
+
+function updateUI(){
+  document.getElementById('mp-name').textContent=tracks[currentTrack].name;
+  document.getElementById('mp-sub').textContent=tracks[currentTrack].sub;
+  buildTrackBtns();
+}
+
+function togglePanel(){
+  panelOpen=!panelOpen;
+  document.getElementById('music-panel').classList.toggle('open',panelOpen);
+  if(panelOpen&&!audio){
+    createAudio();
+  }
+}
+
+buildTrackBtns();
+
+/* Auto-play logic via Overlay */
+document.getElementById('start-overlay').addEventListener('click', function() {
+  this.style.opacity = '0';
+  setTimeout(() => this.remove(), 1000);
+  
+  if (!audio) createAudio();
+  audio.volume = 0.12;
+  const playPromise = audio.play();
+  if (playPromise !== undefined) {
+    playPromise.then(() => {
+      isPlaying = true;
+      document.getElementById('music-toggle').classList.add('playing');
+      document.getElementById('mp-playbtn').innerHTML='&#9646;&#9646;';
+      document.getElementById('mp-wave').classList.remove('paused');
+      document.getElementById('mp-volume').value=12;
+    }).catch(e => console.log(e));
+  }
+});
+</script>
+</body>
+</html>
